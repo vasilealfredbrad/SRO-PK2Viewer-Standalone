@@ -1,9 +1,0 @@
-﻿# SRO PK2 Viewer Configuration
-DefaultGamePath=C:\Program Files (x86)\Silkroad
-DefaultPk2Key=169841
-EnableLogging=True
-AutoLoadLastFile=False
-LastOpenedFile=C:\Program Files (x86)\Silkroad\Data.pk2
-MaxFileSizeForPreview=10485760
-ShowFileSizeInTree=True
-Theme=Light

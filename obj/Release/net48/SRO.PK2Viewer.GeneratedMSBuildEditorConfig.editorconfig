@@ -1,8 +1,0 @@
-is_global = true
-build_property.RootNamespace = SRO.PK2Viewer
-build_property.ProjectDir = C:\Users\vasil\RiderProjects\SRO.PK2Viewer-Standalone\
-build_property.EnableComHosting = 
-build_property.EnableGeneratedComInterfaceComImportInterop = 
-build_property.CsWinRTUseWindowsUIXamlProjections = false
-build_property.EffectiveAnalysisLevelStyle = 
-build_property.EnableCodeStyleSeverity = 
