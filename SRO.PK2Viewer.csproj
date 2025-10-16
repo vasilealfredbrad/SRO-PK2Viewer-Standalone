@@ -2,7 +2,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <AssemblyName>SRO.PK2Viewer</AssemblyName>
     <RootNamespace>SRO.PK2Viewer</RootNamespace>
@@ -11,9 +11,7 @@
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>1.0.0.0</FileVersion>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <LangVersion>9.0</LangVersion>
-    <ApplicationIcon>app.ico</ApplicationIcon>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <LangVersion>12.0</LangVersion>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <UseWindowsForms>false</UseWindowsForms>
     <PublishSingleFile>false</PublishSingleFile>
@@ -22,12 +20,12 @@
 
   <ItemGroup>
     <Reference Include="SRO.PK2API">
-      <HintPath>..\SRO.PK2API\bin\Debug\net48\SRO.PK2API.dll</HintPath>
+      <HintPath>SRO.PK2API.dll</HintPath>
       <Private>True</Private>
     </Reference>
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="xcopy &quot;$(ProjectDir)..\SRO.PK2API\bin\$(ConfigurationName)\net48\SRO.PK2API.dll&quot; &quot;$(TargetDir)&quot; /Y" />
+    <Exec Command="xcopy &quot;$(ProjectDir)SRO.PK2API.dll&quot; &quot;$(TargetDir)&quot; /Y" />
   </Target>
 </Project>
