@@ -1,0 +1,51 @@
+<Window x:Class="SRO.PK2Viewer.Views.CrashReportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Application Error" Height="400" Width="600"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Application Error" FontSize="18" FontWeight="Bold" Foreground="#D32F2F"/>
+            <TextBlock Text="An unexpected error occurred. Please review the details below and consider reporting this issue." 
+                       Margin="0,10,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+        
+        <!-- Error Details -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+            <TextBox x:Name="ErrorDetailsTextBox" 
+                     IsReadOnly="True" 
+                     FontFamily="Consolas" 
+                     FontSize="11"
+                     Background="#F5F5F5"
+                     BorderBrush="#E0E0E0"
+                     TextWrapping="Wrap"
+                     AcceptsReturn="True"/>
+        </ScrollViewer>
+        
+        <!-- Buttons -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button x:Name="CopyButton" Content="Copy to Clipboard" 
+                    Click="CopyButton_Click" 
+                    Margin="0,0,10,0" 
+                    Padding="15,5"
+                    Background="#2196F3" 
+                    Foreground="White" 
+                    BorderThickness="0"/>
+            <Button x:Name="CloseButton" Content="Close" 
+                    Click="CloseButton_Click" 
+                    Padding="15,5"
+                    Background="#757575" 
+                    Foreground="White" 
+                    BorderThickness="0"/>
+        </StackPanel>
+    </Grid>
+</Window>

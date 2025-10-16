@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SRO.PK2Viewer</AssemblyName>
+    <RootNamespace>SRO.PK2Viewer</RootNamespace>
+    <AssemblyTitle>SRO PK2 Viewer</AssemblyTitle>
+    <AssemblyDescription>A modern GUI application for browsing PK2 files from Silkroad Online</AssemblyDescription>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <LangVersion>9.0</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="SRO.PK2API">
+      <HintPath>..\SRO.PK2API\bin\Debug\net48\SRO.PK2API.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="xcopy &quot;$(ProjectDir)..\SRO.PK2API\bin\$(ConfigurationName)\net48\SRO.PK2API.dll&quot; &quot;$(TargetDir)&quot; /Y" />
+  </Target>
+</Project>
