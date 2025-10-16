@@ -1,0 +1,21 @@
+# Build outputs
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+
+# Logs
+*.log
+
+# DLLs and executables
+*.dll
+*.exe
+*.pdb
+
+# Config files
+config.json
+
+# Specific to this project
+SRO.PK2API.dll
