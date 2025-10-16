@@ -28,6 +28,7 @@ out/
 # Config files
 config.json
 *.config.user
+*.exe.config
 
 # Specific to this project
 SRO.PK2API.dll
