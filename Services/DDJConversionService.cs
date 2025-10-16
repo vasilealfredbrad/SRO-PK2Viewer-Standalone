@@ -76,7 +76,8 @@ namespace SRO.PK2Viewer.Services
         {
             try
             {
-                return ConvertDDSToDDJAsync(ddsData).GetAwaiter().GetResult();
+                // Use ConfigureAwait(false) to avoid deadlock potential
+                return ConvertDDSToDDJAsync(ddsData).ConfigureAwait(false).GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {

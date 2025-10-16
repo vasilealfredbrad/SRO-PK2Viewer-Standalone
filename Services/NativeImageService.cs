@@ -14,7 +14,7 @@ namespace SRO.PK2Viewer.Services
         /// <summary>
         /// Load image from byte array with format detection
         /// </summary>
-        public static BitmapImage LoadImage(byte[] imageData, string fileName)
+        public static async Task<BitmapImage> LoadImageAsync(byte[] imageData, string fileName)
         {
             if (imageData == null || imageData.Length == 0)
                 return null;
@@ -28,7 +28,7 @@ namespace SRO.PK2Viewer.Services
                 {
                     case ".dds":
                     case ".ddj":
-                        return LoadDdsImage(imageData);
+                        return await LoadDdsImageAsync(imageData);
                     case ".tga":
                         return LoadTgaImage(imageData);
                     case ".bmp":
@@ -50,20 +50,28 @@ namespace SRO.PK2Viewer.Services
         }
 
         /// <summary>
+        /// Load image from byte array with format detection (synchronous version for backward compatibility)
+        /// </summary>
+        public static BitmapImage LoadImage(byte[] imageData, string fileName)
+        {
+            return LoadImageAsync(imageData, fileName).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
         /// Load DDS/DDJ image with proper conversion
         /// </summary>
-        private static BitmapImage LoadDdsImage(byte[] imageData)
+        private static async Task<BitmapImage> LoadDdsImageAsync(byte[] imageData)
         {
             try
             {
                 // Try to detect if it's DDJ format
                 if (IsDDJFormat(imageData))
                 {
-                    return LoadDDJImage(imageData);
+                    return await LoadDDJImageAsync(imageData);
                 }
                 else
                 {
-                    return LoadDDSImage(imageData);
+                    return await LoadDDSImageAsync(imageData);
                 }
             }
             catch (Exception ex)
@@ -84,7 +92,7 @@ namespace SRO.PK2Viewer.Services
             /// <summary>
             /// Load DDJ image by converting to DDS first
             /// </summary>
-            private static BitmapImage LoadDDJImage(byte[] ddjData)
+            private static async Task<BitmapImage> LoadDDJImageAsync(byte[] ddjData)
             {
                 try
                 {
@@ -92,7 +100,7 @@ namespace SRO.PK2Viewer.Services
                     var ddsData = ImageConverterLibrary.ConvertDDJToDDS(ddjData);
                     
                     // Convert DDS to PNG using the new method
-                    var pngData = ImageConverterLibrary.ConvertDDSToImageAsync(ddsData, System.Drawing.Imaging.ImageFormat.Png).Result;
+                    var pngData = await ImageConverterLibrary.ConvertDDSToImageAsync(ddsData, System.Drawing.Imaging.ImageFormat.Png);
                     
                     // Load PNG as BitmapImage
                     return LoadStandardImage(pngData);
@@ -107,12 +115,12 @@ namespace SRO.PK2Viewer.Services
         /// <summary>
         /// Load DDS image
         /// </summary>
-        private static BitmapImage LoadDDSImage(byte[] ddsData)
+        private static async Task<BitmapImage> LoadDDSImageAsync(byte[] ddsData)
         {
             try
             {
                 // Convert DDS to PNG using the new method
-                var pngData = ImageConverterLibrary.ConvertDDSToImageAsync(ddsData, System.Drawing.Imaging.ImageFormat.Png).Result;
+                var pngData = await ImageConverterLibrary.ConvertDDSToImageAsync(ddsData, System.Drawing.Imaging.ImageFormat.Png);
                 
                 // Load PNG as BitmapImage
                 return LoadStandardImage(pngData);

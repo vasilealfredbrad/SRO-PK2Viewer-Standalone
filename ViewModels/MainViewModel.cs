@@ -560,6 +560,8 @@ namespace SRO.PK2Viewer.ViewModels
         private int _loadedImagesCount = 0;
         private int _totalImagesCount = 0;
         private readonly Dictionary<string, BitmapImage> _imageCache = new Dictionary<string, BitmapImage>();
+        private readonly int _maxCacheSize = 100; // Maximum number of images to cache
+        private readonly object _cacheLock = new object();
 
         public async Task LoadGalleryAsync()
         {
@@ -572,7 +574,10 @@ namespace SRO.PK2Viewer.ViewModels
                 _loadedImagesCount = 0;
                 
                 // Clear cache when loading new gallery
-                _imageCache.Clear();
+                lock (_cacheLock)
+                {
+                    _imageCache.Clear();
+                }
 
                 var imageFiles = new List<FileItemViewModel>();
                 CollectImageFiles(SelectedFolder, imageFiles);
@@ -663,16 +668,19 @@ namespace SRO.PK2Viewer.ViewModels
                 var cacheKey = $"{file.FullPath}_{file.Size}";
                 
                 // Check cache first
-                if (_imageCache.TryGetValue(cacheKey, out var cachedImage))
+                lock (_cacheLock)
                 {
-                    System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                    if (_imageCache.TryGetValue(cacheKey, out var cachedImage))
                     {
-                        galleryItem.ImageSource = cachedImage;
-                        galleryItem.IsLoading = false;
-                        _loadedImagesCount++;
-                        GalleryStatus = $"Loaded {_loadedImagesCount}/{_totalImagesCount} images (cached)";
-                    });
-                    return;
+                        System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                        {
+                            galleryItem.ImageSource = cachedImage;
+                            galleryItem.IsLoading = false;
+                            _loadedImagesCount++;
+                            GalleryStatus = $"Loaded {_loadedImagesCount}/{_totalImagesCount} images (cached)";
+                        });
+                        return;
+                    }
                 }
 
                 var content = file.GetContent();
@@ -693,13 +701,26 @@ namespace SRO.PK2Viewer.ViewModels
                 else
                 {
                     // Load other image formats
-                    bitmapImage = NativeImageService.LoadImage(content, fileName);
+                    bitmapImage = await NativeImageService.LoadImageAsync(content, fileName);
                 }
 
-                // Cache the image
+                // Cache the image with size management
                 if (bitmapImage != null)
                 {
-                    _imageCache[cacheKey] = bitmapImage;
+                    lock (_cacheLock)
+                    {
+                        // Remove oldest entries if cache is full
+                        if (_imageCache.Count >= _maxCacheSize)
+                        {
+                            var keysToRemove = _imageCache.Keys.Take(_imageCache.Count - _maxCacheSize + 1).ToList();
+                            foreach (var key in keysToRemove)
+                            {
+                                _imageCache.Remove(key);
+                            }
+                        }
+                        
+                        _imageCache[cacheKey] = bitmapImage;
+                    }
                 }
 
                 // Update UI on main thread
@@ -849,6 +870,12 @@ namespace SRO.PK2Viewer.ViewModels
                 RootFolders?.Clear();
                 SelectedFile = null;
                 SelectedFolder = null;
+                
+                // Clear image cache to prevent memory leaks
+                lock (_cacheLock)
+                {
+                    _imageCache.Clear();
+                }
                 
                 LoggingService.LogDebug("MainViewModel disposed");
             }
