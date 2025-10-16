@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Authentication;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -75,7 +76,7 @@ namespace SRO.PK2Viewer
             }
         }
 
-        private void LoadPk2File(string filePath)
+        private async void LoadPk2File(string filePath)
         {
             // Validate file path
             if (string.IsNullOrEmpty(filePath))
@@ -94,139 +95,104 @@ namespace SRO.PK2Viewer
             _viewModel.StatusMessage = "Loading PK2 file...";
             _viewModel.IsLoading = true;
 
-            // Use a completely separate thread to avoid any UI blocking
-            var thread = new System.Threading.Thread(() =>
+            try
             {
-                try
+                LoggingService.LogInfo($"Starting to load PK2 file: {filePath}");
+
+                // Update progress on UI thread
+                _viewModel.StatusMessage = "Initializing PK2 stream...";
+
+                // Create PK2 stream with timeout protection
+                LoggingService.LogDebug($"Creating Pk2Stream for file: {filePath}");
+                
+                Pk2Stream pk2Stream = null;
+                var streamCreated = false;
+                var timeout = TimeSpan.FromSeconds(30); // 30 second timeout
+                var startTime = DateTime.Now;
+
+                // Try to create PK2 stream with timeout using proper async pattern
+                var streamTask = Task.Run(() =>
                 {
-                    LoggingService.LogInfo($"Starting to load PK2 file: {filePath}");
+                    return new Pk2Stream(filePath, "169841", true); // Default SRO key
+                });
 
-                    // Update progress on UI thread
-                    Dispatcher.Invoke(() =>
+                // Wait for stream creation with timeout
+                using (var cts = new CancellationTokenSource(timeout))
+                {
+                    try
                     {
-                        _viewModel.StatusMessage = "Initializing PK2 stream...";
-                    });
-
-                    // Create PK2 stream with timeout protection
-                    LoggingService.LogDebug($"Creating Pk2Stream for file: {filePath}");
-                    
-                    Pk2Stream pk2Stream = null;
-                    var streamCreated = false;
-                    var timeout = TimeSpan.FromSeconds(30); // 30 second timeout
-                    var startTime = DateTime.Now;
-
-                    // Try to create PK2 stream with timeout
-                    System.Threading.Tasks.Task.Run(() =>
-                    {
-                        pk2Stream = new Pk2Stream(filePath, "169841", true); // Default SRO key
+                        pk2Stream = await streamTask.WaitAsync(cts.Token);
                         streamCreated = true;
-                    });
-
-                    // Wait for stream creation with timeout
-                    while (!streamCreated && DateTime.Now - startTime < timeout)
-                    {
-                        System.Threading.Thread.Sleep(100); // Check every 100ms
-                        
-                        // Update progress periodically
-                        if ((DateTime.Now - startTime).TotalSeconds % 2 < 0.1) // Every 2 seconds
-                        {
-                            Dispatcher.Invoke(() =>
-                            {
-                                var elapsed = (DateTime.Now - startTime).TotalSeconds;
-                                _viewModel.StatusMessage = $"Initializing PK2 stream... ({elapsed:F0}s)";
-                            });
-                        }
                     }
-
-                    if (!streamCreated)
+                    catch (OperationCanceledException)
                     {
                         throw new TimeoutException("PK2 stream creation timed out after 30 seconds");
                     }
-
-                    LoggingService.LogDebug("Pk2Stream created successfully, loading file structure");
-
-                    // Update progress
-                    Dispatcher.Invoke(() =>
-                    {
-                        _viewModel.StatusMessage = "Loading file structure...";
-                    });
-
-                    // Load file structure
-                    Dispatcher.Invoke(() =>
-                    {
-                        _viewModel.LoadPk2File(pk2Stream);
-                        _viewModel.CurrentPk2Path = filePath;
-                        _viewModel.StatusMessage = $"Loaded: {Path.GetFileName(filePath)}";
-                        _viewModel.IsLoading = false;
-                    });
-
-                    // Save last opened file
-                    var config = ConfigurationService.GetConfiguration();
-                    config.LastOpenedFile = filePath;
-                    ConfigurationService.SaveConfiguration();
-
-                    LoggingService.LogInfo($"Successfully loaded PK2 file: {Path.GetFileName(filePath)}");
                 }
-                catch (AuthenticationException authEx)
+
+                if (!streamCreated)
                 {
-                    LoggingService.LogError("PK2 authentication failed - invalid key", authEx);
-                    Dispatcher.Invoke(() =>
-                    {
-                        var errorMessage = "Invalid PK2 file or wrong encryption key. Please ensure this is a valid Silkroad Online PK2 file.";
-                        MessageBox.Show(errorMessage, "Error Loading PK2 File", MessageBoxButton.OK, MessageBoxImage.Error);
-                        _viewModel.StatusMessage = "Error loading file";
-                        _viewModel.IsLoading = false;
-                    });
+                    throw new TimeoutException("PK2 stream creation timed out after 30 seconds");
                 }
-                catch (IOException ioEx)
-                {
-                    LoggingService.LogError("PK2 file I/O error", ioEx);
-                    Dispatcher.Invoke(() =>
-                    {
-                        var errorMessage = "Error reading PK2 file. The file might be corrupted or in use by another application.";
-                        MessageBox.Show(errorMessage, "Error Loading PK2 File", MessageBoxButton.OK, MessageBoxImage.Error);
-                        _viewModel.StatusMessage = "Error loading file";
-                        _viewModel.IsLoading = false;
-                    });
-                }
-                catch (UnauthorizedAccessException accessEx)
-                {
-                    LoggingService.LogError("PK2 file access denied", accessEx);
-                    Dispatcher.Invoke(() =>
-                    {
-                        var errorMessage = "Access denied to PK2 file. Please ensure you have permission to read the file.";
-                        MessageBox.Show(errorMessage, "Error Loading PK2 File", MessageBoxButton.OK, MessageBoxImage.Error);
-                        _viewModel.StatusMessage = "Error loading file";
-                        _viewModel.IsLoading = false;
-                    });
-                }
-                catch (TimeoutException timeoutEx)
-                {
-                    LoggingService.LogError("PK2 stream creation timed out", timeoutEx);
-                    Dispatcher.Invoke(() =>
-                    {
-                        var errorMessage = "PK2 file loading timed out after 30 seconds.\n\nThis might be due to:\n- A very large PK2 file\n- Slow disk access\n- File corruption\n\nPlease try with a smaller PK2 file or check if the file is corrupted.";
-                        MessageBox.Show(errorMessage, "Loading Timeout", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        _viewModel.StatusMessage = "Loading timed out";
-                        _viewModel.IsLoading = false;
-                    });
-                }
-                catch (Exception ex)
-                {
-                    LoggingService.LogError($"Failed to load PK2 file: {filePath}", ex);
-                    Dispatcher.Invoke(() =>
-                    {
-                        var errorMessage = $"Error loading PK2 file: {ex.Message}\n\nPlease ensure:\n- The file is a valid PK2 file\n- The file is not corrupted\n- You have permission to read the file";
-                        MessageBox.Show(errorMessage, "Error Loading PK2 File", MessageBoxButton.OK, MessageBoxImage.Error);
-                        _viewModel.StatusMessage = "Error loading file";
-                        _viewModel.IsLoading = false;
-                    });
-                }
-            });
 
-            // Set thread as background thread and start it
-            thread.IsBackground = true;
-            thread.Start();
+                LoggingService.LogDebug("Pk2Stream created successfully, loading file structure");
+
+                // Update progress
+                _viewModel.StatusMessage = "Loading file structure...";
+
+                // Load file structure
+                _viewModel.LoadPk2File(pk2Stream);
+                _viewModel.CurrentPk2Path = filePath;
+                _viewModel.StatusMessage = $"Loaded: {Path.GetFileName(filePath)}";
+                _viewModel.IsLoading = false;
+
+                // Save last opened file
+                var config = ConfigurationService.GetConfiguration();
+                config.LastOpenedFile = filePath;
+                ConfigurationService.SaveConfiguration();
+
+                LoggingService.LogInfo($"Successfully loaded PK2 file: {Path.GetFileName(filePath)}");
+            }
+            catch (AuthenticationException authEx)
+            {
+                LoggingService.LogError("PK2 authentication failed - invalid key", authEx);
+                var errorMessage = "Invalid PK2 file or wrong encryption key. Please ensure this is a valid Silkroad Online PK2 file.";
+                MessageBox.Show(errorMessage, "Error Loading PK2 File", MessageBoxButton.OK, MessageBoxImage.Error);
+                _viewModel.StatusMessage = "Error loading file";
+                _viewModel.IsLoading = false;
+            }
+            catch (IOException ioEx)
+            {
+                LoggingService.LogError("PK2 file I/O error", ioEx);
+                var errorMessage = "Error reading PK2 file. The file might be corrupted or in use by another application.";
+                MessageBox.Show(errorMessage, "Error Loading PK2 File", MessageBoxButton.OK, MessageBoxImage.Error);
+                _viewModel.StatusMessage = "Error loading file";
+                _viewModel.IsLoading = false;
+            }
+            catch (UnauthorizedAccessException accessEx)
+            {
+                LoggingService.LogError("PK2 file access denied", accessEx);
+                var errorMessage = "Access denied to PK2 file. Please ensure you have permission to read the file.";
+                MessageBox.Show(errorMessage, "Error Loading PK2 File", MessageBoxButton.OK, MessageBoxImage.Error);
+                _viewModel.StatusMessage = "Error loading file";
+                _viewModel.IsLoading = false;
+            }
+            catch (TimeoutException timeoutEx)
+            {
+                LoggingService.LogError("PK2 stream creation timed out", timeoutEx);
+                var errorMessage = "PK2 file loading timed out after 30 seconds.\n\nThis might be due to:\n- A very large PK2 file\n- Slow disk access\n- File corruption\n\nPlease try with a smaller PK2 file or check if the file is corrupted.";
+                MessageBox.Show(errorMessage, "Loading Timeout", MessageBoxButton.OK, MessageBoxImage.Warning);
+                _viewModel.StatusMessage = "Loading timed out";
+                _viewModel.IsLoading = false;
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError($"Failed to load PK2 file: {filePath}", ex);
+                var errorMessage = $"Error loading PK2 file: {ex.Message}\n\nPlease ensure:\n- The file is a valid PK2 file\n- The file is not corrupted\n- You have permission to read the file";
+                MessageBox.Show(errorMessage, "Error Loading PK2 File", MessageBoxButton.OK, MessageBoxImage.Error);
+                _viewModel.StatusMessage = "Error loading file";
+                _viewModel.IsLoading = false;
+            }
         }
 
         private void TreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -844,7 +810,7 @@ namespace SRO.PK2Viewer
                 else
                 {
                     // Load other image formats
-                    bitmapImage = await Task.Run(() => NativeImageService.LoadImage(content, fileName));
+                    bitmapImage = await NativeImageService.LoadImageAsync(content, fileName);
                 }
 
                 if (bitmapImage != null)
