@@ -4,6 +4,9 @@ using System.Text;
 
 namespace SRO.PK2Viewer.Services
 {
+    /// <summary>
+    /// Service for managing application configuration
+    /// </summary>
     public class ConfigurationService
     {
         private static readonly string ConfigFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json");

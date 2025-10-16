@@ -5,6 +5,9 @@ using SRO.PK2Viewer.Views;
 
 namespace SRO.PK2Viewer.Services
 {
+    /// <summary>
+    /// Service for handling unhandled exceptions and application errors
+    /// </summary>
     public static class ExceptionHandler
     {
         public static void Initialize()

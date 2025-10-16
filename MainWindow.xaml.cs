@@ -108,7 +108,7 @@ namespace SRO.PK2Viewer
                     var startTime = DateTime.Now;
 
                     // Try to create PK2 stream with timeout
-                    var streamTask = System.Threading.Tasks.Task.Run(() =>
+                    System.Threading.Tasks.Task.Run(() =>
                     {
                         pk2Stream = new Pk2Stream(filePath, "169841", true); // Default SRO key
                         streamCreated = true;

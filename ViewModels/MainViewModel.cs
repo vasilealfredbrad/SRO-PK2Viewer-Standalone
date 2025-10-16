@@ -10,6 +10,9 @@ using SRO.PK2Viewer.Services;
 
 namespace SRO.PK2Viewer.ViewModels
 {
+    /// <summary>
+    /// Main view model for the PK2 Viewer application
+    /// </summary>
     public class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         private ObservableCollection<FolderItemViewModel> _rootFolders;

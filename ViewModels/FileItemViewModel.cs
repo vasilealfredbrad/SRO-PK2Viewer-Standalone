@@ -5,6 +5,9 @@ using SRO.PK2API;
 
 namespace SRO.PK2Viewer.ViewModels
 {
+    /// <summary>
+    /// View model for file items in the PK2 archive
+    /// </summary>
     public class FileItemViewModel : INotifyPropertyChanged
     {
         private readonly Pk2File _pk2File;

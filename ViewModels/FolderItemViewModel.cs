@@ -7,6 +7,9 @@ using SRO.PK2API;
 
 namespace SRO.PK2Viewer.ViewModels
 {
+    /// <summary>
+    /// View model for folder items in the PK2 archive
+    /// </summary>
     public class FolderItemViewModel : INotifyPropertyChanged
     {
         private readonly Pk2Folder _pk2Folder;

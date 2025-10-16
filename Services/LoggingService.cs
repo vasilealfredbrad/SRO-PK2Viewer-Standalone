@@ -4,6 +4,9 @@ using System.Text;
 
 namespace SRO.PK2Viewer.Services
 {
+    /// <summary>
+    /// Service for application logging
+    /// </summary>
     public static class LoggingService
     {
         private static readonly string LogFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SRO.PK2Viewer.log");

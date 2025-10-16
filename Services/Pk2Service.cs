@@ -4,6 +4,9 @@ using SRO.PK2API;
 
 namespace SRO.PK2Viewer.Services
 {
+    /// <summary>
+    /// Service for handling PK2 file operations
+    /// </summary>
     public class Pk2Service
     {
         private const string DefaultKey = "169841"; // Default SRO key
