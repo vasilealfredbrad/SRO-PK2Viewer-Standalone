@@ -68,6 +68,11 @@ namespace SRO.PK2Viewer.ViewModels
             return _pk2File.GetContent();
         }
 
+        public Pk2File GetPk2File()
+        {
+            return _pk2File;
+        }
+
         private string FormatFileSize(uint size)
         {
             if (size < 1024)

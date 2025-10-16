@@ -1,10 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Media.Imaging;
 using SRO.PK2API;
 using SRO.PK2Viewer.Services;
 
@@ -31,12 +35,21 @@ namespace SRO.PK2Viewer.ViewModels
         private string _defaultGamePath;
         private string _currentPk2Path;
         private Pk2Stream _currentPk2Stream;
+        private string _selectedFileContent;
+        private string _selectedFileType;
+        private ObservableCollection<GalleryImageViewModel> _galleryImages;
+        private string _galleryStatus;
+        private string _searchText;
+        private ObservableCollection<FolderItemViewModel> _allRootFolders;
 
         public MainViewModel()
         {
             RootFolders = new ObservableCollection<FolderItemViewModel>();
+            _allRootFolders = new ObservableCollection<FolderItemViewModel>();
+            GalleryImages = new ObservableCollection<GalleryImageViewModel>();
             StatusMessage = "Ready";
         }
+
 
         public ObservableCollection<FolderItemViewModel> RootFolders
         {
@@ -53,6 +66,7 @@ namespace SRO.PK2Viewer.ViewModels
                 {
                     UpdateSelectedItemInfo();
                     LoadFileContent();
+                    OnPropertyChanged(nameof(CanViewAsImage));
                 }
             }
         }
@@ -65,6 +79,7 @@ namespace SRO.PK2Viewer.ViewModels
                 if (SetProperty(ref _selectedFolder, value))
                 {
                     UpdateSelectedItemInfo();
+                    OnPropertyChanged(nameof(CanViewAsGallery));
                 }
             }
         }
@@ -143,6 +158,82 @@ namespace SRO.PK2Viewer.ViewModels
 
         public bool CanSave => SelectedFile != null;
         public bool CanViewRaw => SelectedFile != null;
+        public bool CanViewAsImage 
+        { 
+            get 
+            {
+                var result = SelectedFile != null && NativeImageService.CanViewAsImage(SelectedFile.Name);
+                LoggingService.LogDebug($"CanViewAsImage: {result} (SelectedFile: {SelectedFile?.Name}, CanView: {(SelectedFile != null ? NativeImageService.CanViewAsImage(SelectedFile.Name) : false)})");
+                return result;
+            }
+        }
+        
+        public bool CanViewAsGallery 
+        { 
+            get 
+            {
+                var result = SelectedFolder != null && HasImageFiles(SelectedFolder);
+                LoggingService.LogDebug($"CanViewAsGallery: {result} (SelectedFolder: {SelectedFolder?.Name}, HasImages: {(SelectedFolder != null ? HasImageFiles(SelectedFolder) : false)})");
+                return result;
+            }
+        }
+
+        private bool HasImageFiles(FolderItemViewModel folder)
+        {
+            if (folder == null) return false;
+            
+            // Check files in current folder
+            foreach (var file in folder.Children.OfType<FileItemViewModel>())
+            {
+                if (NativeImageService.CanViewAsImage(file.Name))
+                    return true;
+            }
+            
+            // Check subfolders recursively
+            foreach (var subfolder in folder.Children.OfType<FolderItemViewModel>())
+            {
+                if (HasImageFiles(subfolder))
+                    return true;
+            }
+            
+            return false;
+        }
+
+        public string SelectedFileContent
+        {
+            get => _selectedFileContent;
+            set => SetProperty(ref _selectedFileContent, value);
+        }
+
+        public string SelectedFileType
+        {
+            get => _selectedFileType;
+            set => SetProperty(ref _selectedFileType, value);
+        }
+
+        public ObservableCollection<GalleryImageViewModel> GalleryImages
+        {
+            get => _galleryImages;
+            set => SetProperty(ref _galleryImages, value);
+        }
+
+        public string GalleryStatus
+        {
+            get => _galleryStatus;
+            set => SetProperty(ref _galleryStatus, value);
+        }
+
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                if (SetProperty(ref _searchText, value))
+                {
+                    FilterTreeView();
+                }
+            }
+        }
 
         public void LoadPk2File(Pk2Stream pk2Stream)
         {
@@ -155,14 +246,16 @@ namespace SRO.PK2Viewer.ViewModels
 
                 _currentPk2Stream = pk2Stream;
                 RootFolders.Clear();
+                _allRootFolders.Clear();
 
                 // Get root folder
                 var rootFolder = pk2Stream.GetFolder("");
                 if (rootFolder != null)
                 {
-                    // Only add the root folder itself, don't load all children
-                    var rootViewModel = new FolderItemViewModel(rootFolder, null);
+                    // Load root folder with its immediate children
+                    var rootViewModel = new FolderItemViewModel(rootFolder, null, loadChildren: true);
                     RootFolders.Add(rootViewModel);
+                    _allRootFolders.Add(rootViewModel);
                     
                     // Count total files asynchronously to prevent UI blocking
                     System.Threading.Tasks.Task.Run(() =>
@@ -464,6 +557,200 @@ namespace SRO.PK2Viewer.ViewModels
             }
         }
 
+        private int _loadedImagesCount = 0;
+        private int _totalImagesCount = 0;
+        private readonly Dictionary<string, BitmapImage> _imageCache = new Dictionary<string, BitmapImage>();
+
+        public async Task LoadGalleryAsync()
+        {
+            if (SelectedFolder == null) return;
+
+            try
+            {
+                GalleryStatus = "Loading gallery...";
+                GalleryImages.Clear();
+                _loadedImagesCount = 0;
+                
+                // Clear cache when loading new gallery
+                _imageCache.Clear();
+
+                var imageFiles = new List<FileItemViewModel>();
+                CollectImageFiles(SelectedFolder, imageFiles);
+                _totalImagesCount = imageFiles.Count;
+
+                GalleryStatus = $"Found {imageFiles.Count} image files - Loading previews...";
+
+                // Create all gallery items first
+                foreach (var file in imageFiles)
+                {
+                    var galleryItem = new GalleryImageViewModel
+                    {
+                        FileName = file.Name,
+                        FilePath = file.FullPath,
+                        FileSize = file.Size,
+                        IsLoading = true
+                    };
+                    GalleryImages.Add(galleryItem);
+                }
+
+                // Load images in parallel with limited concurrency
+                var semaphore = new SemaphoreSlim(Environment.ProcessorCount * 2, Environment.ProcessorCount * 2);
+                var tasks = new List<Task>();
+
+                for (int i = 0; i < imageFiles.Count; i++)
+                {
+                    var file = imageFiles[i];
+                    var galleryItem = GalleryImages[i];
+                    
+                    var task = Task.Run(async () =>
+                    {
+                        await semaphore.WaitAsync();
+                        try
+                        {
+                            await LoadSingleImageAsync(file, galleryItem);
+                        }
+                        finally
+                        {
+                            semaphore.Release();
+                        }
+                    });
+                    
+                    tasks.Add(task);
+                }
+
+                // Wait for all tasks to complete
+                _ = Task.Run(async () =>
+                {
+                    await Task.WhenAll(tasks);
+                    System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        GalleryStatus = $"Gallery loaded: {imageFiles.Count} images";
+                    });
+                });
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("Failed to load gallery", ex);
+                GalleryStatus = "Failed to load gallery";
+            }
+        }
+
+        private void CollectImageFiles(FolderItemViewModel folder, List<FileItemViewModel> imageFiles)
+        {
+            if (folder?.Children == null) return;
+
+            foreach (var child in folder.Children)
+            {
+                if (child is FileItemViewModel file && NativeImageService.CanViewAsImage(file.Name))
+                {
+                    imageFiles.Add(file);
+                }
+                else if (child is FolderItemViewModel subfolder)
+                {
+                    CollectImageFiles(subfolder, imageFiles);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Load a single image asynchronously for gallery
+        /// </summary>
+        private async Task LoadSingleImageAsync(FileItemViewModel file, GalleryImageViewModel galleryItem)
+        {
+            try
+            {
+                var fileName = file.Name.ToLowerInvariant();
+                var cacheKey = $"{file.FullPath}_{file.Size}";
+                
+                // Check cache first
+                if (_imageCache.TryGetValue(cacheKey, out var cachedImage))
+                {
+                    System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        galleryItem.ImageSource = cachedImage;
+                        galleryItem.IsLoading = false;
+                        _loadedImagesCount++;
+                        GalleryStatus = $"Loaded {_loadedImagesCount}/{_totalImagesCount} images (cached)";
+                    });
+                    return;
+                }
+
+                var content = file.GetContent();
+                BitmapImage bitmapImage = null;
+
+                if (fileName.EndsWith(".ddj"))
+                {
+                    // Convert DDJ to PNG using GDImageLibrary
+                    var pngData = await DDJConversionService.ConvertDDJToImageAsync(content, fileName, System.Drawing.Imaging.ImageFormat.Png);
+                    bitmapImage = LoadBitmapImageFromBytes(pngData);
+                }
+                else if (fileName.EndsWith(".dds"))
+                {
+                    // Convert DDS to PNG using GDImageLibrary
+                    var pngData = await DDJConversionService.ConvertDDSToImageAsync(content, System.Drawing.Imaging.ImageFormat.Png);
+                    bitmapImage = LoadBitmapImageFromBytes(pngData);
+                }
+                else
+                {
+                    // Load other image formats
+                    bitmapImage = NativeImageService.LoadImage(content, fileName);
+                }
+
+                // Cache the image
+                if (bitmapImage != null)
+                {
+                    _imageCache[cacheKey] = bitmapImage;
+                }
+
+                // Update UI on main thread
+                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                {
+                    galleryItem.ImageSource = bitmapImage;
+                    galleryItem.IsLoading = false;
+                    _loadedImagesCount++;
+                    GalleryStatus = $"Loaded {_loadedImagesCount}/{_totalImagesCount} images";
+                });
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError($"Failed to load image for gallery: {file.Name}", ex);
+                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                {
+                    galleryItem.IsLoading = false;
+                    _loadedImagesCount++;
+                    GalleryStatus = $"Loaded {_loadedImagesCount}/{_totalImagesCount} images (Error: {file.Name})";
+                });
+            }
+        }
+
+        /// <summary>
+        /// Load BitmapImage from byte array
+        /// </summary>
+        private BitmapImage LoadBitmapImageFromBytes(byte[] imageData)
+        {
+            if (imageData == null || imageData.Length == 0)
+                return null;
+
+            try
+            {
+                using (var stream = new MemoryStream(imageData))
+                {
+                    var bitmapImage = new BitmapImage();
+                    bitmapImage.BeginInit();
+                    bitmapImage.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmapImage.StreamSource = stream;
+                    bitmapImage.EndInit();
+                    bitmapImage.Freeze();
+                    return bitmapImage;
+                }
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError($"Failed to load BitmapImage from bytes: {ex.Message}", ex);
+                return null;
+            }
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
@@ -477,6 +764,79 @@ namespace SRO.PK2Viewer.ViewModels
             field = value;
             OnPropertyChanged(propertyName);
             return true;
+        }
+
+        private void FilterTreeView()
+        {
+            if (string.IsNullOrWhiteSpace(_searchText))
+            {
+                // Show all folders when search is empty
+                RootFolders.Clear();
+                foreach (var folder in _allRootFolders)
+                {
+                    RootFolders.Add(folder);
+                }
+            }
+            else
+            {
+                // Filter folders and files based on search text
+                RootFolders.Clear();
+                var searchLower = _searchText.ToLowerInvariant();
+                
+                foreach (var rootFolder in _allRootFolders)
+                {
+                    var filteredFolder = FilterFolder(rootFolder, searchLower);
+                    if (filteredFolder != null)
+                    {
+                        RootFolders.Add(filteredFolder);
+                    }
+                }
+            }
+        }
+
+        private FolderItemViewModel FilterFolder(FolderItemViewModel folder, string searchText)
+        {
+            var filteredChildren = new List<object>();
+            bool hasMatchingChildren = false;
+
+            // Check if folder name matches
+            bool folderMatches = folder.Name.ToLowerInvariant().Contains(searchText);
+
+            // Filter children
+            foreach (var child in folder.Children)
+            {
+                if (child is FolderItemViewModel childFolder)
+                {
+                    var filteredChildFolder = FilterFolder(childFolder, searchText);
+                    if (filteredChildFolder != null)
+                    {
+                        filteredChildren.Add(filteredChildFolder);
+                        hasMatchingChildren = true;
+                    }
+                }
+                else if (child is FileItemViewModel childFile)
+                {
+                    if (childFile.Name.ToLowerInvariant().Contains(searchText))
+                    {
+                        filteredChildren.Add(childFile);
+                        hasMatchingChildren = true;
+                    }
+                }
+            }
+
+            // If folder matches or has matching children, create a filtered version
+            if (folderMatches || hasMatchingChildren)
+            {
+                var filteredFolder = new FolderItemViewModel(folder.GetPk2Folder(), null);
+                filteredFolder.Children.Clear();
+                foreach (var child in filteredChildren)
+                {
+                    filteredFolder.Children.Add(child);
+                }
+                return filteredFolder;
+            }
+
+            return null;
         }
 
         public void Dispose()

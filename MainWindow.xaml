@@ -10,33 +10,113 @@
         <!-- Boolean to Visibility Converter -->
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
         
+        <!-- Dark Theme Resources -->
+        <SolidColorBrush x:Key="DarkBackgroundBrush" Color="#1E1E1E"/>
+        <SolidColorBrush x:Key="DarkSurfaceBrush" Color="#2D2D30"/>
+        <SolidColorBrush x:Key="DarkBorderBrush" Color="#3E3E42"/>
+        <SolidColorBrush x:Key="DarkTextBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="DarkSecondaryTextBrush" Color="#CCCCCC"/>
+        <SolidColorBrush x:Key="DarkAccentBrush" Color="#0078D4"/>
+        <SolidColorBrush x:Key="DarkHoverBrush" Color="#404040"/>
+        <SolidColorBrush x:Key="DarkSelectedBrush" Color="#0078D4"/>
+        
+        <!-- Light Theme Resources -->
+        <SolidColorBrush x:Key="LightBackgroundBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="LightSurfaceBrush" Color="#F5F5F5"/>
+        <SolidColorBrush x:Key="LightBorderBrush" Color="#E0E0E0"/>
+        <SolidColorBrush x:Key="LightTextBrush" Color="#000000"/>
+        <SolidColorBrush x:Key="LightSecondaryTextBrush" Color="#666666"/>
+        <SolidColorBrush x:Key="LightAccentBrush" Color="#0078D4"/>
+        <SolidColorBrush x:Key="LightHoverBrush" Color="#F0F0F0"/>
+        <SolidColorBrush x:Key="LightSelectedBrush" Color="#0078D4"/>
+        
+        <!-- Dynamic Theme Resources -->
+        <SolidColorBrush x:Key="BackgroundBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#F5F5F5"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#E0E0E0"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#000000"/>
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#666666"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#0078D4"/>
+        <SolidColorBrush x:Key="HoverBrush" Color="#F0F0F0"/>
+        <SolidColorBrush x:Key="SelectedBrush" Color="#0078D4"/>
+        
         <!-- TreeViewItem Style -->
         <Style TargetType="TreeViewItem">
-            <Setter Property="IsExpanded" Value="True"/>
+            <Setter Property="IsExpanded" Value="False"/>
             <Setter Property="Margin" Value="1"/>
             <Setter Property="Padding" Value="2"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#E3F2FD"/>
-                    <Setter Property="BorderBrush" Value="#2196F3"/>
+                    <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                     <Setter Property="BorderThickness" Value="1"/>
                 </Trigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#F0F0F0"/>
+                    <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        
+        <!-- Button Styles -->
+        <Style x:Key="ThemeButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        
+        <!-- TextBox Styles -->
+        <Style x:Key="ThemeTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="5,2"/>
+        </Style>
+        
+        <!-- TabControl Styles -->
+        <Style x:Key="ThemeTabControlStyle" TargetType="TabControl">
+            <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        </Style>
+        
+        <!-- TabItem Styles -->
+        <Style x:Key="ThemeTabItemStyle" TargetType="TabItem">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+                    <Setter Property="BorderThickness" Value="0,0,0,2"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
         
     </Window.Resources>
 
-    <Grid>
+    <Grid Background="{DynamicResource BackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         
         <!-- Menu Bar -->
-        <Menu Grid.Row="0" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+        <Menu Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
             <MenuItem Header="File">
                 <MenuItem Header="Open PK2 File..." Click="OpenFile_Click" InputGestureText="Ctrl+O"/>
                 <Separator/>
@@ -64,18 +144,119 @@
                     </Grid.RowDefinitions>
                     
                     <!-- Tree Header -->
-                    <Border Grid.Row="0" Background="#F8F9FA" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" Padding="10,8">
-                        <TextBlock Text="PK2 File Structure" FontWeight="Bold" FontSize="14"/>
+                    <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="10,8">
+                        <StackPanel>
+                            <TextBlock Text="PK2 File Structure" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8"/>
+                            
+                            <!-- Search Box -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBox Name="SearchTextBox" 
+                                         Grid.Column="0"
+                                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource ThemeTextBoxStyle}"
+                                         FontSize="12"
+                                         Padding="8,4"
+                                         Margin="0,0,5,0"
+                                         VerticalAlignment="Center">
+                                    <TextBox.Template>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <Border Background="{TemplateBinding Background}" 
+                                                    BorderBrush="{TemplateBinding BorderBrush}" 
+                                                    BorderThickness="{TemplateBinding BorderThickness}" 
+                                                    CornerRadius="3">
+                                                <ScrollViewer x:Name="PART_ContentHost" 
+                                                            VerticalAlignment="Center" 
+                                                            Margin="{TemplateBinding Padding}"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </TextBox.Template>
+                                </TextBox>
+                                
+                                <Button Grid.Column="1" 
+                                        Content="🔍" 
+                                        Click="ClearSearch_Click"
+                                        Background="Transparent" 
+                                        BorderThickness="0" 
+                                        Padding="8,4"
+                                        FontSize="14"
+                                        ToolTip="Clear search"
+                                        VerticalAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
                     </Border>
                     
                     <!-- Tree View -->
                     <TreeView Grid.Row="1" 
                               ItemsSource="{Binding RootFolders}"
                               SelectedItemChanged="TreeView_SelectedItemChanged"
-                              Padding="5">
+                              Padding="5"
+                              AllowDrop="True"
+                              DragOver="TreeView_DragOver"
+                              Drop="TreeView_Drop"
+                              Background="{DynamicResource SurfaceBrush}"
+                              Foreground="{DynamicResource TextBrush}">
+                        <TreeView.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Save As..." Click="SaveAs_Click">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="💾" FontSize="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Copy to Clipboard" Click="CopyToClipboard_Click">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="📋" FontSize="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="View Raw" Click="ViewRaw_Click">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="📄" FontSize="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Header="🚀 Batch Extract..." Click="BatchExtract_Click">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="📦" FontSize="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="📁 Extract Folder..." Click="ExtractFolder_Click">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="📁" FontSize="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Header="🔄 Convert DDJ to DDS" Click="ConvertDDJToDDS_Click">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="🔄" FontSize="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="🔄 Convert DDS to DDJ" Click="ConvertDDSToDDJ_Click">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="🔄" FontSize="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="🖼️ Convert to PNG" Click="ConvertToPNG_Click">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="🖼️" FontSize="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Header="Copy Path" Click="CopyPath_Click">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="🔗" FontSize="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </TreeView.ContextMenu>
                         <TreeView.ItemTemplate>
                             <HierarchicalDataTemplate ItemsSource="{Binding Children}">
-                                <StackPanel Orientation="Horizontal">
+                                <StackPanel Orientation="Horizontal" 
+                                           MouseLeftButtonDown="FileItem_MouseLeftButtonDown"
+                                           MouseMove="FileItem_MouseMove">
                                     <TextBlock Text="{Binding Icon}" Width="16" Height="16" Margin="0,0,5,0" FontSize="12" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding ItemCount}" Foreground="Gray" Margin="10,0,0,0" VerticalAlignment="Center"/>
@@ -98,20 +279,18 @@
                     </Grid.RowDefinitions>
                     
                     <!-- Content Header -->
-                    <Border Grid.Row="0" Background="#F8F9FA" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" Padding="10,8">
+                    <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="10,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{Binding SelectedItemName}" FontWeight="Bold" FontSize="14"/>
+                            <TextBlock Grid.Column="0" Text="{Binding SelectedItemName}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                <Button Content="Save As..." Click="SaveAs_Click" Margin="5,0" Padding="8,4" 
-                                        Background="#4CAF50" Foreground="White" BorderThickness="0" 
-                                        IsEnabled="{Binding CanSave}"/>
-                                <Button Content="View Raw" Click="ViewRaw_Click" Margin="5,0" Padding="8,4" 
-                                        Background="#2196F3" Foreground="White" BorderThickness="0"
-                                        IsEnabled="{Binding CanViewRaw}"/>
+                                <Button Content="Save As..." Click="SaveAs_Click" Margin="5,0" 
+                                        Style="{StaticResource ThemeButtonStyle}" IsEnabled="{Binding CanSave}"/>
+                                <Button Content="View Raw" Click="ViewRaw_Click" Margin="5,0" 
+                                        Style="{StaticResource ThemeButtonStyle}" IsEnabled="{Binding CanViewRaw}"/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -124,19 +303,19 @@
                         </Grid.RowDefinitions>
                         
                         <!-- File Info -->
-                        <Border Grid.Row="0" Background="#F0F8FF" BorderBrush="#BBDEFB" BorderThickness="0,0,0,1" Padding="10,5">
+                        <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="10,5">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Size: " FontWeight="Bold"/>
-                                <TextBlock Text="{Binding SelectedItemSize}" Margin="0,0,20,0"/>
-                                <TextBlock Text="Type: " FontWeight="Bold"/>
-                                <TextBlock Text="{Binding SelectedItemType}" Margin="0,0,20,0"/>
-                                <TextBlock Text="Path: " FontWeight="Bold"/>
-                                <TextBlock Text="{Binding SelectedItemPath}" TextWrapping="Wrap"/>
+                                <TextBlock Text="Size: " FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock Text="{Binding SelectedItemSize}" Margin="0,0,20,0" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock Text="Type: " FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock Text="{Binding SelectedItemType}" Margin="0,0,20,0" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock Text="Path: " FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock Text="{Binding SelectedItemPath}" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"/>
                             </StackPanel>
                         </Border>
                         
                         <!-- Content Display -->
-                        <TabControl Grid.Row="1" Margin="5">
+                        <TabControl Grid.Row="1" Margin="5" Style="{StaticResource ThemeTabControlStyle}">
                             <TabItem Header="Text View">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
                                     <TextBox Text="{Binding TextContent}" 
@@ -144,8 +323,7 @@
                                              TextWrapping="Wrap" 
                                              FontFamily="Consolas" 
                                              FontSize="12"
-                                             Background="White"
-                                             BorderThickness="0"/>
+                                             Style="{StaticResource ThemeTextBoxStyle}"/>
                                 </ScrollViewer>
                             </TabItem>
                             <TabItem Header="Hex View">
@@ -154,8 +332,7 @@
                                              IsReadOnly="True" 
                                              FontFamily="Consolas" 
                                              FontSize="12"
-                                             Background="White"
-                                             BorderThickness="0"/>
+                                             Style="{StaticResource ThemeTextBoxStyle}"/>
                                 </ScrollViewer>
                             </TabItem>
                             <TabItem Header="Binary View">
@@ -164,9 +341,99 @@
                                              IsReadOnly="True" 
                                              FontFamily="Consolas" 
                                              FontSize="12"
-                                             Background="White"
-                                             BorderThickness="0"/>
+                                             Style="{StaticResource ThemeTextBoxStyle}"/>
                                 </ScrollViewer>
+                            </TabItem>
+                            <TabItem Header="🖼️ Image View">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    
+                                    <!-- Image Controls -->
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10,5" HorizontalAlignment="Center">
+                                        <Button Content="🖼️ Load Image Preview" Click="LoadImagePreview_Click" 
+                                                Style="{StaticResource ThemeButtonStyle}"/>
+                                        <Button Content="🔄 Refresh" Click="RefreshImagePreview_Click" 
+                                                Style="{StaticResource ThemeButtonStyle}" IsEnabled="{Binding CanViewAsImage}"/>
+                                        <Button Content="💾 Save Image" Click="SaveImagePreview_Click" 
+                                                Style="{StaticResource ThemeButtonStyle}" IsEnabled="{Binding CanViewAsImage}"/>
+                                    </StackPanel>
+                                    
+                                    <!-- Image Display Area -->
+                                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" 
+                                                  Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="10">
+                                        <Grid>
+                                            <Image Name="ImagePreview" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   MaxWidth="800" MaxHeight="600" Margin="10"/>
+                                            <TextBlock Name="ImageStatusText" Text="Click 'Load Image Preview' to view DDJ/DDS images" 
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" 
+                                                       FontSize="14" Foreground="{DynamicResource SecondaryTextBrush}" Margin="10" TextWrapping="Wrap"/>
+                                        </Grid>
+                                    </ScrollViewer>
+                                </Grid>
+                            </TabItem>
+                            <TabItem Header="🖼️ Gallery View">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    
+                                    <!-- Gallery Controls -->
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10,5" HorizontalAlignment="Center">
+                                        <Button Content="🖼️ Load Gallery" Click="LoadGallery_Click" 
+                                                Style="{StaticResource ThemeButtonStyle}"/>
+                                        <Button Content="🔄 Refresh Gallery" Click="RefreshGallery_Click" 
+                                                Style="{StaticResource ThemeButtonStyle}" IsEnabled="{Binding CanViewAsGallery}"/>
+                                        <TextBlock Text="{Binding GalleryStatus}" VerticalAlignment="Center" 
+                                                   FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="10,0"/>
+                                    </StackPanel>
+                                    
+                                    <!-- Gallery Display Area -->
+                                    <Grid Grid.Row="1" Margin="10">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" 
+                                                      Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                            <ItemsControl Name="GalleryItemsControl" ItemsSource="{Binding GalleryImages}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid Columns="10" Margin="5"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border BorderBrush="#8B4513" BorderThickness="2" Margin="2" 
+                                                                Background="White" CornerRadius="3">
+                                                            <Grid>
+                                                                <Grid.RowDefinitions>
+                                                                    <RowDefinition Height="*"/>
+                                                                    <RowDefinition Height="Auto"/>
+                                                                </Grid.RowDefinitions>
+                                                                
+                                                                <!-- Image -->
+                                                                <Image Grid.Row="0" Source="{Binding ImageSource}" 
+                                                                       Stretch="Uniform" Width="64" Height="64" 
+                                                                       Margin="2" MouseLeftButtonDown="GalleryImage_Click"/>
+                                                                
+                                                                <!-- File Name -->
+                                                                <TextBlock Grid.Row="1" Text="{Binding FileName}" 
+                                                                           FontSize="10" TextAlignment="Center" 
+                                                                           TextWrapping="Wrap" MaxWidth="60" 
+                                                                           Margin="2" Foreground="Black"/>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                        
+                                        <!-- Gallery Status -->
+                                        <TextBlock Name="GalleryStatusText" Text="Click 'Load Gallery' to preview DDJ/DDS images in this folder" 
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" 
+                                                   FontSize="14" Foreground="{DynamicResource SecondaryTextBrush}" Margin="10" TextWrapping="Wrap"/>
+                                    </Grid>
+                                </Grid>
                             </TabItem>
                         </TabControl>
                     </Grid>
@@ -175,17 +442,22 @@
         </Grid>
         
         <!-- Status Bar -->
-        <StatusBar Grid.Row="1" VerticalAlignment="Bottom" Background="#F8F9FA" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0">
+        <StatusBar Grid.Row="2" VerticalAlignment="Bottom" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
             <StatusBarItem>
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding StatusMessage}"/>
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource TextBrush}"/>
                     <ProgressBar Width="100" Height="16" Margin="10,0,0,0" 
                                 Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}"
                                 IsIndeterminate="True"/>
                 </StackPanel>
             </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right">
-                <TextBlock Text="{Binding FileCount}"/>
+                <StackPanel Orientation="Horizontal">
+                    <Button Name="ThemeToggleButton" Content="🌙 Dark" Click="ToggleTheme_Click" 
+                            Background="Transparent" BorderThickness="0" Padding="8,2" Margin="5,0"
+                            Foreground="{DynamicResource TextBrush}" FontSize="12"/>
+                    <TextBlock Text="{Binding FileCount}" Foreground="{DynamicResource TextBrush}"/>
+                </StackPanel>
             </StatusBarItem>
         </StatusBar>
     </Grid>

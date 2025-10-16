@@ -18,11 +18,22 @@
     <SelfContained>false</SelfContained>
   </PropertyGroup>
 
+      <ItemGroup>
+        <Reference Include="SRO.PK2API">
+          <HintPath>SRO.PK2API.dll</HintPath>
+          <Private>True</Private>
+        </Reference>
+        <Reference Include="GDImageLibrary">
+          <HintPath>bin\Debug\net8.0-windows\GDImageLibrary.dll</HintPath>
+          <Private>True</Private>
+        </Reference>
+        <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+      </ItemGroup>
+
   <ItemGroup>
-    <Reference Include="SRO.PK2API">
-      <HintPath>SRO.PK2API.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
+    <Compile Remove="Image Converter\**" />
+    <EmbeddedResource Remove="Image Converter\**" />
+    <None Remove="Image Converter\**" />
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">

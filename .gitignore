@@ -60,3 +60,9 @@ Thumbs.db
 TestResults/
 [Tt]est[Rr]esult*/
 *.trx
+
+# External tools and resources
+*.exe
+*.dll
+Image Converter/
+SroDDJViewer 0.8/

@@ -29,11 +29,8 @@ namespace SRO.PK2Viewer.ViewModels
             // Initialize children collection
             Children = new ObservableCollection<object>();
             
-            // Only load children if requested
-            if (loadChildren)
-            {
-                LoadChildren();
-            }
+            // Always load children for immediate display
+            LoadChildren();
             
             UpdateItemCount();
         }
@@ -74,8 +71,8 @@ namespace SRO.PK2Viewer.ViewModels
             // Add only immediate subfolders (not recursive)
             foreach (var folder in _pk2Folder.Folders.Values.OrderBy(f => f.Name))
             {
-                // Create folder items without loading their children
-                var folderItem = new FolderItemViewModel(folder, this, loadChildren: false);
+                // Create folder items with lazy loading
+                var folderItem = new FolderItemViewModel(folder, this, loadChildren: true);
                 Children.Add(folderItem);
             }
 
@@ -99,6 +96,11 @@ namespace SRO.PK2Viewer.ViewModels
                 ItemCount = $"({fileCount} files)";
             else
                 ItemCount = "(empty)";
+        }
+
+        public Pk2Folder GetPk2Folder()
+        {
+            return _pk2Folder;
         }
 
         public void LoadChildrenOnDemand()
