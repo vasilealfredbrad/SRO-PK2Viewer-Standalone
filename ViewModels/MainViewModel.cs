@@ -560,6 +560,7 @@ namespace SRO.PK2Viewer.ViewModels
         private int _loadedImagesCount = 0;
         private int _totalImagesCount = 0;
         private readonly Dictionary<string, BitmapImage> _imageCache = new Dictionary<string, BitmapImage>();
+        private const int MAX_CACHE_SIZE = 100; // Maximum number of images to cache
 
         public async Task LoadGalleryAsync()
         {
@@ -696,9 +697,18 @@ namespace SRO.PK2Viewer.ViewModels
                     bitmapImage = NativeImageService.LoadImage(content, fileName);
                 }
 
-                // Cache the image
+                // Cache the image with size limit
                 if (bitmapImage != null)
                 {
+                    // Remove oldest entries if cache is too large
+                    if (_imageCache.Count >= MAX_CACHE_SIZE)
+                    {
+                        var keysToRemove = _imageCache.Keys.Take(_imageCache.Count - MAX_CACHE_SIZE + 1).ToList();
+                        foreach (var key in keysToRemove)
+                        {
+                            _imageCache.Remove(key);
+                        }
+                    }
                     _imageCache[cacheKey] = bitmapImage;
                 }
 
@@ -849,6 +859,9 @@ namespace SRO.PK2Viewer.ViewModels
                 RootFolders?.Clear();
                 SelectedFile = null;
                 SelectedFolder = null;
+                
+                // Clear image cache to prevent memory leaks
+                _imageCache?.Clear();
                 
                 LoggingService.LogDebug("MainViewModel disposed");
             }

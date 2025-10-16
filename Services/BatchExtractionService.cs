@@ -127,7 +127,7 @@ namespace SRO.PK2Viewer.Services
                 {
                     var filePath = preserveStructure 
                         ? Path.Combine(destinationPath, file.Name)
-                        : Path.Combine(destinationPath, file.Name);
+                        : Path.Combine(destinationPath, Path.GetFileName(file.Name));
 
                     var content = file.GetContent();
                     File.WriteAllBytes(filePath, content);
@@ -175,7 +175,7 @@ namespace SRO.PK2Viewer.Services
                 {
                     var filePath = preserveStructure 
                         ? Path.Combine(destinationPath, file.Name)
-                        : Path.Combine(destinationPath, file.Name);
+                        : Path.Combine(destinationPath, Path.GetFileName(file.Name));
 
                     var content = file.GetContent();
                     File.WriteAllBytes(filePath, content);

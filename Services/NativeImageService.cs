@@ -91,8 +91,9 @@ namespace SRO.PK2Viewer.Services
                     // Convert DDJ to DDS
                     var ddsData = ImageConverterLibrary.ConvertDDJToDDS(ddjData);
                     
-                    // Convert DDS to PNG using the new method
-                    var pngData = ImageConverterLibrary.ConvertDDSToImageAsync(ddsData, System.Drawing.Imaging.ImageFormat.Png).Result;
+                    // Convert DDS to PNG using the new method - use ConfigureAwait(false) to avoid deadlock
+                    var pngData = ImageConverterLibrary.ConvertDDSToImageAsync(ddsData, System.Drawing.Imaging.ImageFormat.Png)
+                        .ConfigureAwait(false).GetAwaiter().GetResult();
                     
                     // Load PNG as BitmapImage
                     return LoadStandardImage(pngData);
@@ -111,8 +112,9 @@ namespace SRO.PK2Viewer.Services
         {
             try
             {
-                // Convert DDS to PNG using the new method
-                var pngData = ImageConverterLibrary.ConvertDDSToImageAsync(ddsData, System.Drawing.Imaging.ImageFormat.Png).Result;
+                // Convert DDS to PNG using the new method - use ConfigureAwait(false) to avoid deadlock
+                var pngData = ImageConverterLibrary.ConvertDDSToImageAsync(ddsData, System.Drawing.Imaging.ImageFormat.Png)
+                    .ConfigureAwait(false).GetAwaiter().GetResult();
                 
                 // Load PNG as BitmapImage
                 return LoadStandardImage(pngData);
